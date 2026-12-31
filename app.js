@@ -281,7 +281,7 @@ function setCachedPlaces(lat, lon, places) {
 }
 
 function addToiletMarker(place) {
-  const coords = [place.lat, place.lon];
+  const coords = L.latLng(place.lat, place.lon);
   const distance =
     state.userLocation &&
     haversineDistance(state.userLocation.lat, state.userLocation.lon, place.lat, place.lon);
@@ -291,7 +291,7 @@ function addToiletMarker(place) {
     icon: L.divIcon({
       className: "toilet-marker",
       html: "<div class='marker-dot'></div>",
-      iconSize:[18,18],
+      iconSize: L.point(18, 18),
     }),
   }).addTo(toiletLayer);
 
@@ -319,23 +319,35 @@ function addToiletMarker(place) {
   }
 
   const dest = `${place.lat},${place.lon}`;
-  const originParam = state.userLocation
-    ? `&origin=${state.userLocation.lat},${state.userLocation.lon}`
-    : "";
-  const googleMapsUrl = `https://google.com{dest}${originParam}&travelmode=walking`;
-  const appleMapsUrl = `https://apple.com{dest}&dirflg=w`;
+  const googleUrl = new URL("https://www.google.com");
+  googleUrl.pathname = "/maps/dir/";
+  googleUrl.searchParams.set("api", "1");
+  googleUrl.searchParams.set("destination", dest);
+  googleUrl.searchParams.set("travelmode", "walking");
+  if (state.userLocation) {
+    googleUrl.searchParams.set(
+      "origin",
+      `${state.userLocation.lat},${state.userLocation.lon}`
+    );
+  }
+
+  const appleUrl = new URL("https://maps.apple.com");
+  appleUrl.pathname = "/";
+  appleUrl.searchParams.set("daddr", dest);
+  appleUrl.searchParams.set("dirflg", "w");
 
   lines.push(
     `<div class="popup-actions">` +
-      `<a class="dir-link" href="${googleMapsUrl}" target="_blank" rel="noopener noreferrer">Google Maps</a>` +
+      `<a class="dir-link" href="${googleUrl.toString()}" target="_blank" rel="noopener noreferrer">Google Maps</a>` +
       ` · ` +
-      `<a class="dir-link" href="${appleMapsUrl}" target="_blank" rel="noopener noreferrer">Apple Maps</a>` +
+      `<a class="dir-link" href="${appleUrl.toString()}" target="_blank" rel="noopener noreferrer">Apple Maps</a>` +
     `</div>`
   );
 
   const popupHtml = lines.join("<br>");
   marker.bindPopup(popupHtml, { closeButton: false });
 }
+
 
 function renderMarkers(places) {
   toiletLayer.clearLayers();
