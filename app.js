@@ -291,7 +291,7 @@ function addToiletMarker(place) {
     icon: L.divIcon({
       className: "toilet-marker",
       html: "<div class='marker-dot'></div>",
-      iconSize:,
+      iconSize:[18,18],
     }),
   }).addTo(toiletLayer);
 
